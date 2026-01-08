@@ -1,0 +1,4782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIDC Dashboard | ECHO 2025 Project with CARE International</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary: #0A1628;
+            --secondary: #132238;
+            --accent: #E07A5F;
+            --accent-light: #F2A285;
+            --teal: #3D8B85;
+            --teal-light: #5ABCB4;
+            --gold: #D4A574;
+            --lavender: #8B7EC7;
+            --mint: #7EC4A5;
+            --coral: #E07A5F;
+            --blue: #5B8FD4;
+            --green: #4CAF50;
+            --red: #E57373;
+            --yellow: #FFD54F;
+            --text: #FFFFFF;
+            --text-muted: rgba(255,255,255,0.7);
+            --card-bg: rgba(19, 34, 56, 0.9);
+            --glass: rgba(255,255,255,0.05);
+            --care-orange: #FF6B00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           TOP HEADER BAR
+        ============================================ */
+        .top-header {
+            background: var(--secondary);
+            padding: 12px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-subtitle {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            max-width: 100px;
+            line-height: 1.3;
+        }
+
+        .funded-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 107, 0, 0.1);
+            border: 1px solid rgba(255, 107, 0, 0.3);
+            padding: 8px 20px;
+            border-radius: 30px;
+        }
+
+        .funded-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .care-logo-globe {
+            display: flex;
+            align-items: center;
+        }
+
+        .care-svg {
+            width: 130px;
+            height: 50px;
+        }
+
+        .partner-badge {
+            background: rgba(255, 107, 0, 0.15);
+            border: 1px solid var(--care-orange);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--care-orange);
+            font-weight: 500;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .date-badge {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .date-badge strong {
+            color: var(--accent);
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(61, 139, 133, 0.2);
+            border: 1px solid var(--teal);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--teal);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--teal);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        /* ============================================
+           MAIN NAVIGATION
+        ============================================ */
+        .main-nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 0 40px;
+            border-bottom: 3px solid var(--accent);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-tab {
+            position: relative;
+            padding: 20px 28px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+        }
+
+        .nav-tab .nav-icon {
+            font-size: 1.2rem;
+        }
+
+        .nav-tab:hover {
+            color: var(--text);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .nav-tab.active {
+            color: var(--accent);
+            background: rgba(224, 122, 95, 0.1);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--gold));
+            border-radius: 4px 4px 0 0;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 30px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-tab:last-child::before {
+            display: none;
+        }
+
+        /* ============================================
+           SECTION STYLES
+        ============================================ */
+        .section {
+            padding: 100px 60px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 60px;
+        }
+
+        .section-number {
+            display: inline-block;
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: rgba(224, 122, 95, 0.2);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 16px;
+            background: rgba(224, 122, 95, 0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(224, 122, 95, 0.3);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .section-desc {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* ============================================
+           HERO SECTION
+        ============================================ */
+        .hero-section {
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            min-height: calc(100vh - 130px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(224, 122, 95, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(61, 139, 133, 0.15) 0%, transparent 50%);
+            animation: heroBgMove 25s ease-in-out infinite;
+        }
+
+        @keyframes heroBgMove {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .hero-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        .hero-text h1 .highlight {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .project-timeline {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 30px;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .timeline-header span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .timeline-header strong {
+            color: var(--accent);
+        }
+
+        .timeline-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--teal), var(--mint));
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 16px 36px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--coral) 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(224, 122, 95, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(224, 122, 95, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--accent);
+        }
+
+        .hero-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .hero-stat-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 28px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .hero-stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(224, 122, 95, 0.3);
+        }
+
+        .hero-stat-card .icon {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+        }
+
+        .hero-stat-card .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .hero-stat-card:nth-child(1) .number { color: var(--accent); }
+        .hero-stat-card:nth-child(2) .number { color: var(--teal); }
+        .hero-stat-card:nth-child(3) .number { color: var(--lavender); }
+        .hero-stat-card:nth-child(4) .number { color: var(--gold); }
+
+        .hero-stat-card .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .hero-stat-card .stat-breakdown {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            opacity: 0.8;
+        }
+
+        /* ============================================
+           ABOUT SECTION
+        ============================================ */
+        .about-section {
+            background: var(--secondary);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .about-content p {
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .about-feature {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .about-feature:hover {
+            border-color: rgba(224, 122, 95, 0.3);
+            transform: translateX(5px);
+        }
+
+        .about-feature-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .about-feature h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .about-feature p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .about-visual {
+            position: relative;
+        }
+
+        .about-image-main {
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(135deg, var(--teal) 0%, var(--teal-light) 100%);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .care-badge {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            background: var(--card-bg);
+            border: 2px solid var(--care-orange);
+            padding: 20px 28px;
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+        }
+
+        .care-badge p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .care-badge h4 {
+            font-size: 1.1rem;
+            color: var(--care-orange);
+            font-weight: 700;
+        }
+
+        /* ============================================
+           TEAM SECTION
+        ============================================ */
+        .team-section {
+            background: var(--primary);
+        }
+
+        .team-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .team-stat-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .team-stat-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent), var(--gold)); }
+        .team-stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--teal), var(--mint)); }
+        .team-stat-card:nth-child(3)::before { background: linear-gradient(90deg, var(--lavender), var(--blue)); }
+
+        .team-stat-card .big-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .team-stat-card:nth-child(1) .big-number { color: var(--accent); }
+        .team-stat-card:nth-child(2) .big-number { color: var(--teal); }
+        .team-stat-card:nth-child(3) .big-number { color: var(--lavender); }
+
+        .team-stat-card .label {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        /* Team Composition Grid */
+        .team-composition {
+            margin-bottom: 40px;
+        }
+
+        .team-roles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .role-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .role-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 16px;
+        }
+
+        .role-count {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .role-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .role-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Beneficiaries Section */
+        .beneficiaries-section-page {
+            background: var(--secondary);
+        }
+
+        .beneficiary-hero {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 60px;
+        }
+
+        .beneficiary-hero-card {
+            background: linear-gradient(135deg, rgba(224, 122, 95, 0.15), rgba(212, 165, 116, 0.15));
+            border: 2px solid var(--accent);
+            border-radius: 30px;
+            padding: 50px 80px;
+            text-align: center;
+        }
+
+        .beneficiary-hero-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .beneficiary-hero-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .beneficiary-hero-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .beneficiary-hero-sublabel {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .demographics-triple-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .demographics-charts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        /* Age Visual Styles */
+        .age-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 10px 0;
+        }
+
+        .age-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .age-item:hover {
+            background: var(--glass);
+        }
+
+        .age-icon {
+            font-size: 1.8rem;
+            width: 50px;
+            text-align: center;
+        }
+
+        .age-info {
+            flex: 1;
+        }
+
+        .age-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .age-bar {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .age-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease-out;
+        }
+
+        .age-numbers {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            min-width: 70px;
+        }
+
+        .age-percent {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .age-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Way Forward Section */
+        .wayforward-section {
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .timeline-banner {
+            background: linear-gradient(135deg, rgba(224, 122, 95, 0.15), rgba(61, 139, 133, 0.15));
+            border: 1px solid rgba(224, 122, 95, 0.3);
+            border-radius: 20px;
+            padding: 30px 50px;
+            margin-bottom: 60px;
+        }
+
+        .timeline-info {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .timeline-item {
+            text-align: center;
+        }
+
+        .timeline-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .timeline-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .subsection-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .subsection-desc {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .priority-section {
+            margin-bottom: 80px;
+        }
+
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .priority-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 28px;
+            position: relative;
+        }
+
+        .priority-card.critical {
+            border-color: rgba(229, 115, 115, 0.3);
+        }
+
+        .priority-card.high {
+            border-color: rgba(255, 213, 79, 0.3);
+        }
+
+        .priority-card.moderate {
+            border-color: rgba(61, 139, 133, 0.3);
+        }
+
+        .priority-badge {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-badge.critical {
+            background: rgba(229, 115, 115, 0.2);
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .priority-badge.high {
+            background: rgba(255, 213, 79, 0.2);
+            color: var(--yellow);
+            border: 1px solid var(--yellow);
+        }
+
+        .priority-badge.moderate {
+            background: rgba(61, 139, 133, 0.2);
+            color: var(--teal);
+            border: 1px solid var(--teal);
+        }
+
+        .priority-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .priority-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .priority-header h4 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .priority-category {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .priority-stats {
+            display: flex;
+            justify-content: space-between;
+            background: var(--glass);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .priority-stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .stat-value.gap {
+            color: var(--red);
+        }
+
+        .monthly-breakdown {
+            margin-bottom: 20px;
+        }
+
+        .monthly-breakdown h5 {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+        }
+
+        .monthly-breakdown h5 strong {
+            color: var(--accent);
+        }
+
+        .month-targets {
+            display: flex;
+            gap: 8px;
+        }
+
+        .month-target {
+            flex: 1;
+            background: var(--glass);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .month-target span:first-child {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .target-num {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .priority-actions h5 {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .priority-actions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .priority-actions li {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .priority-actions li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        /* Summary Table */
+        .summary-table-section {
+            margin-bottom: 80px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .gap-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .gap-table th {
+            text-align: left;
+            padding: 16px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .gap-table td {
+            padding: 16px 12px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .gap-table tr:hover {
+            background: var(--glass);
+        }
+
+        .gap-table tr.exceeded td:nth-child(4) { color: var(--green); }
+        .gap-table tr.on-track td:nth-child(4) { color: var(--teal); }
+        .gap-table tr.needs-attention td:nth-child(4) { color: var(--yellow); }
+        .gap-table tr.at-risk td:nth-child(4) { color: var(--red); }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.exceeded {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--green);
+        }
+
+        .status-badge.on-track {
+            background: rgba(61, 139, 133, 0.2);
+            color: var(--teal);
+        }
+
+        .status-badge.needs-attention {
+            background: rgba(255, 213, 79, 0.2);
+            color: var(--yellow);
+        }
+
+        .status-badge.at-risk {
+            background: rgba(229, 115, 115, 0.2);
+            color: var(--red);
+        }
+
+        /* Monthly Plan */
+        .monthly-plan-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .month-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .month-header {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .month-header.jan { background: linear-gradient(135deg, rgba(224, 122, 95, 0.3), rgba(224, 122, 95, 0.1)); }
+        .month-header.feb { background: linear-gradient(135deg, rgba(61, 139, 133, 0.3), rgba(61, 139, 133, 0.1)); }
+        .month-header.mar { background: linear-gradient(135deg, rgba(139, 126, 199, 0.3), rgba(139, 126, 199, 0.1)); }
+        .month-header.apr { background: linear-gradient(135deg, rgba(212, 165, 116, 0.3), rgba(212, 165, 116, 0.1)); }
+
+        .month-name {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .month-focus {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .month-content {
+            padding: 20px;
+        }
+
+        .month-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .month-content li {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .month-content li:last-child {
+            border-bottom: none;
+        }
+
+        .month-content li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--teal);
+        }
+
+        .demographics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .demo-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .demo-card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .demo-card-header .icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .demo-card-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+        }
+
+        .gender-visual {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            padding: 20px 0;
+        }
+
+        .gender-item {
+            text-align: center;
+        }
+
+        .gender-icon-wrapper {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .gender-icon-wrapper.female {
+            background: linear-gradient(135deg, rgba(224, 122, 95, 0.2), rgba(212, 165, 116, 0.2));
+            border: 4px solid var(--accent);
+        }
+
+        .gender-icon-wrapper.male {
+            background: linear-gradient(135deg, rgba(61, 139, 133, 0.2), rgba(90, 188, 180, 0.2));
+            border: 4px solid var(--teal);
+        }
+
+        .gender-percent {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .gender-item:nth-child(1) .gender-percent { color: var(--accent); }
+        .gender-item:nth-child(2) .gender-percent { color: var(--teal); }
+
+        .gender-label {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+
+        .gender-count {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: 4px;
+        }
+
+        .total-beneficiaries {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 1rem;
+        }
+
+        .total-beneficiaries span {
+            color: var(--text-muted);
+        }
+
+        .total-beneficiaries strong {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .nationality-numbers {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            min-width: 70px;
+        }
+
+        .nationality-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .nationality-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .nationality-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .nationality-item:hover {
+            background: var(--glass);
+        }
+
+        .nationality-flag {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: var(--glass);
+        }
+
+        .nationality-info {
+            flex: 1;
+        }
+
+        .nationality-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .nationality-bar {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .nationality-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .nationality-percent {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* ============================================
+           SERVICES SECTION - TARGET VS REACH
+        ============================================ */
+        .services-section {
+            background: var(--secondary);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .service-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .service-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            line-height: 1.3;
+            margin-bottom: 4px;
+        }
+
+        .service-card .category {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-section {
+            margin-top: 16px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-numbers {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .reach-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .target-number {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .progress-percent {
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .progress-percent.exceeded {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--green);
+        }
+
+        .progress-percent.on-track {
+            background: rgba(61, 139, 133, 0.2);
+            color: var(--teal);
+        }
+
+        .progress-percent.needs-attention {
+            background: rgba(255, 213, 79, 0.2);
+            color: var(--yellow);
+        }
+
+        .progress-percent.at-risk {
+            background: rgba(229, 115, 115, 0.2);
+            color: var(--red);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1.5s ease;
+            position: relative;
+        }
+
+        .progress-bar-fill.exceeded {
+            background: linear-gradient(90deg, var(--green), #81C784);
+        }
+
+        .progress-bar-fill.on-track {
+            background: linear-gradient(90deg, var(--teal), var(--mint));
+        }
+
+        .progress-bar-fill.needs-attention {
+            background: linear-gradient(90deg, var(--yellow), #FFE082);
+        }
+
+        .progress-bar-fill.at-risk {
+            background: linear-gradient(90deg, var(--red), #EF9A9A);
+        }
+
+        .progress-bar-target {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            width: 3px;
+            background: white;
+            border-radius: 2px;
+        }
+
+        .remaining-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Service Card Colors */
+        .service-card[data-category="protection"] .service-icon { background: linear-gradient(135deg, rgba(224, 122, 95, 0.3), rgba(224, 122, 95, 0.1)); }
+        .service-card[data-category="protection"] .reach-number { color: var(--accent); }
+
+        .service-card[data-category="mental-health"] .service-icon { background: linear-gradient(135deg, rgba(139, 126, 199, 0.3), rgba(139, 126, 199, 0.1)); }
+        .service-card[data-category="mental-health"] .reach-number { color: var(--lavender); }
+
+        .service-card[data-category="health"] .service-icon { background: linear-gradient(135deg, rgba(61, 139, 133, 0.3), rgba(61, 139, 133, 0.1)); }
+        .service-card[data-category="health"] .reach-number { color: var(--teal); }
+
+        .service-card[data-category="outreach"] .service-icon { background: linear-gradient(135deg, rgba(212, 165, 116, 0.3), rgba(212, 165, 116, 0.1)); }
+        .service-card[data-category="outreach"] .reach-number { color: var(--gold); }
+
+        /* ============================================
+           SESSIONS SECTION
+        ============================================ */
+        .sessions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-top: 60px;
+        }
+
+        .session-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+        }
+
+        .session-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .session-card .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .session-card:nth-child(1) .number { color: var(--accent); }
+        .session-card:nth-child(2) .number { color: var(--lavender); }
+        .session-card:nth-child(3) .number { color: var(--teal); }
+        .session-card:nth-child(4) .number { color: var(--gold); }
+
+        .session-card .label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .session-card .sublabel {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        /* Case Closure Section */
+        .case-closure-section {
+            margin-top: 60px;
+            padding-top: 50px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .closure-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .closure-desc {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-size: 0.95rem;
+        }
+
+        .closure-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .closure-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(139, 126, 199, 0.3);
+            border-radius: 20px;
+            padding: 28px;
+        }
+
+        .closure-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .closure-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--lavender), var(--blue));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .closure-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .closure-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .closure-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--glass);
+            border-radius: 12px;
+        }
+
+        .closure-stat {
+            text-align: center;
+        }
+
+        .closure-stat .stat-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .closure-stat .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .closure-stat .stat-value.highlight {
+            color: var(--lavender);
+        }
+
+        .closure-stat .stat-value.remaining {
+            color: var(--yellow);
+        }
+
+        .closure-progress {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .closure-progress-bar {
+            flex: 1;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .closure-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--lavender), var(--blue));
+            border-radius: 6px;
+            transition: width 1s ease-out;
+        }
+
+        .closure-percent {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--lavender);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* ============================================
+           IMPACT DASHBOARD
+        ============================================ */
+        .impact-section {
+            background: var(--primary);
+        }
+
+        .impact-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 50px;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .summary-card .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .summary-card .value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .summary-card:nth-child(1) .value { color: var(--green); }
+        .summary-card:nth-child(2) .value { color: var(--teal); }
+        .summary-card:nth-child(3) .value { color: var(--yellow); }
+        .summary-card:nth-child(4) .value { color: var(--red); }
+
+        .summary-card .desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 32px;
+        }
+
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+        }
+
+        .chart-badge {
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* ============================================
+           CHALLENGES SECTION
+        ============================================ */
+        .challenges-section {
+            background: linear-gradient(180deg, var(--secondary) 0%, var(--primary) 100%);
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .challenge-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 36px;
+            display: flex;
+            gap: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .challenge-card:hover {
+            border-color: rgba(224, 122, 95, 0.3);
+            transform: translateX(10px);
+        }
+
+        .challenge-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: rgba(224, 122, 95, 0.3);
+            line-height: 1;
+        }
+
+        .challenge-content h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .challenge-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .challenge-card.full-width {
+            grid-column: span 2;
+        }
+
+        /* Mitigation Section */
+        .mitigation-section {
+            margin-top: 60px;
+        }
+
+        .mitigation-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .mitigation-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(61, 139, 133, 0.3);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .mitigation-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--teal);
+            background: rgba(61, 139, 133, 0.1);
+        }
+
+        .mitigation-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .mitigation-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--teal);
+        }
+
+        .mitigation-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ============================================
+           STORIES SECTION
+        ============================================ */
+        .stories-section {
+            background: var(--primary);
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .story-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .story-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        .story-image {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .story-card:nth-child(1) .story-image { background: linear-gradient(135deg, var(--accent), var(--gold)); }
+        .story-card:nth-child(2) .story-image { background: linear-gradient(135deg, var(--teal), var(--mint)); }
+        .story-card:nth-child(3) .story-image { background: linear-gradient(135deg, var(--lavender), var(--blue)); }
+
+        .story-tag {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(0,0,0,0.6);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .story-content {
+            padding: 28px;
+        }
+
+        .story-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+        }
+
+        .story-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .story-quote {
+            font-style: italic;
+            color: var(--accent);
+            padding-left: 16px;
+            border-left: 3px solid var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .story-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 16px;
+        }
+
+        .story-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .story-info .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .story-info .role {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Featured Stories Styles */
+        .stories-grid-featured {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .story-card-featured {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .story-card-featured:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        .story-image-featured {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .story-image-featured.gyn {
+            background: linear-gradient(135deg, var(--lavender), var(--blue));
+        }
+
+        .story-image-featured.vct {
+            background: linear-gradient(135deg, var(--teal), var(--mint));
+        }
+
+        .story-image-featured.protection {
+            background: linear-gradient(135deg, var(--gold), var(--accent));
+        }
+
+        .story-card-featured.full-width {
+            grid-column: span 2;
+        }
+
+        .story-card-featured.full-width .story-journey {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .story-card-featured.full-width .journey-step {
+            margin-bottom: 0;
+        }
+
+        .story-icon-large {
+            font-size: 4rem;
+        }
+
+        .story-content-featured {
+            padding: 32px;
+        }
+
+        .story-header {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .story-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .story-services {
+            font-size: 0.85rem;
+            color: var(--accent);
+        }
+
+        .story-journey {
+            margin-bottom: 24px;
+        }
+
+        .journey-step {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--glass);
+        }
+
+        .journey-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .journey-step.challenge {
+            border-left: 4px solid var(--red);
+        }
+
+        .journey-step.intervention {
+            border-left: 4px solid var(--teal);
+        }
+
+        .journey-step.outcome {
+            border-left: 4px solid var(--green);
+        }
+
+        .step-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .step-content p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .story-quote-featured {
+            background: linear-gradient(135deg, rgba(224, 122, 95, 0.1), rgba(212, 165, 116, 0.1));
+            border: 1px solid rgba(224, 122, 95, 0.2);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .quote-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .story-quote-featured p {
+            font-style: italic;
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin: 8px 0 0 0;
+        }
+
+        .story-impact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .impact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .impact-icon {
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        /* Takeaways Section */
+        .stories-takeaways {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .stories-takeaways h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .takeaways-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .takeaway-card {
+            text-align: center;
+            padding: 24px;
+            background: var(--glass);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .takeaway-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .takeaway-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+        }
+
+        .takeaway-card h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        .takeaway-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ============================================
+           CONTACT SECTION
+        ============================================ */
+        .contact-section {
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+            text-align: center;
+            min-height: auto;
+            padding: 80px 60px;
+        }
+
+        .contact-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .contact-content p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .contact-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        .footer {
+            background: var(--secondary);
+            padding: 40px 60px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-partner span {
+            color: var(--care-orange);
+            font-weight: 600;
+        }
+
+        /* ============================================
+           RESPONSIVE
+        ============================================ */
+        @media (max-width: 1200px) {
+            .nav-tab {
+                padding: 16px 18px;
+                font-size: 0.8rem;
+            }
+            .nav-tab .nav-icon { display: none; }
+            .hero-content { grid-template-columns: 1fr; }
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+            .sessions-grid { grid-template-columns: repeat(2, 1fr); }
+            .impact-summary { grid-template-columns: repeat(2, 1fr); }
+            .team-roles-grid { grid-template-columns: repeat(3, 1fr); }
+            .demographics-triple-grid { grid-template-columns: repeat(2, 1fr); }
+            .demographics-charts-grid { grid-template-columns: repeat(2, 1fr); }
+            .priority-grid { grid-template-columns: repeat(2, 1fr); }
+            .monthly-plan-grid { grid-template-columns: repeat(2, 1fr); }
+            .stories-grid-featured { grid-template-columns: 1fr; }
+            .story-card-featured.full-width { grid-column: span 1; }
+            .story-card-featured.full-width .story-journey { grid-template-columns: 1fr; }
+            .takeaways-grid { grid-template-columns: repeat(2, 1fr); }
+            .mitigation-grid { grid-template-columns: repeat(2, 1fr); }
+            .closure-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 992px) {
+            .top-header { padding: 12px 30px; flex-wrap: wrap; gap: 12px; }
+            .main-nav { padding: 0 20px; }
+            .nav-container { flex-wrap: wrap; }
+            .nav-tab { padding: 12px 14px; font-size: 0.75rem; }
+            .section { padding: 80px 30px; }
+            .about-grid, .demographics-grid, .challenges-grid, .charts-grid { grid-template-columns: 1fr; }
+            .challenge-card.full-width { grid-column: span 1; }
+            .hero-text h1 { font-size: 3rem; }
+            .section-title { font-size: 2.5rem; }
+            .team-roles-grid { grid-template-columns: repeat(2, 1fr); }
+            .demographics-triple-grid { grid-template-columns: 1fr; }
+            .demographics-charts-grid { grid-template-columns: 1fr; }
+            .beneficiary-hero-card { padding: 40px 50px; }
+            .beneficiary-hero-number { font-size: 4rem; }
+            .priority-grid { grid-template-columns: 1fr; }
+            .monthly-plan-grid { grid-template-columns: repeat(2, 1fr); }
+            .timeline-info { flex-direction: column; gap: 20px; }
+            .takeaways-grid { grid-template-columns: repeat(2, 1fr); }
+            .mitigation-grid { grid-template-columns: repeat(2, 1fr); }
+            .funded-section { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .services-grid, .stories-grid, .team-stats { grid-template-columns: 1fr; }
+            .sessions-grid, .impact-summary { grid-template-columns: 1fr; }
+            .hero-text h1 { font-size: 2.5rem; }
+            .hero-buttons { flex-direction: column; }
+            .gender-visual { flex-direction: column; gap: 30px; }
+            .footer-content { flex-direction: column; gap: 20px; text-align: center; }
+            .team-roles-grid { grid-template-columns: 1fr; }
+            .beneficiary-hero-card { padding: 30px 40px; }
+            .beneficiary-hero-number { font-size: 3rem; }
+            .monthly-plan-grid { grid-template-columns: 1fr; }
+            .gap-table { font-size: 0.8rem; }
+            .gap-table th, .gap-table td { padding: 10px 8px; }
+            .takeaways-grid { grid-template-columns: 1fr; }
+            .story-impact { flex-direction: column; }
+            .mitigation-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ============================================
+         TOP HEADER
+    ============================================ -->
+    <header class="top-header">
+        <div class="logo-area">
+            <span class="logo-text">SIDC</span>
+            <span class="logo-subtitle">Society for Inclusion and Development in Communities and Care for All</span>
+        </div>
+        <div class="header-right">
+            <div class="date-badge">
+                Data as of: <strong>December 31, 2025</strong>
+            </div>
+            <div class="live-badge">
+                <span class="live-dot"></span>
+                SIDC Dashboard
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================
+         MAIN NAVIGATION
+    ============================================ -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <button data-section="home" class="nav-tab active">
+                <span class="nav-icon">🏠</span>
+                Home
+            </button>
+            <button data-section="about" class="nav-tab">
+                <span class="nav-icon">📋</span>
+                About
+            </button>
+            <button data-section="team" class="nav-tab">
+                <span class="nav-icon">👥</span>
+                Our Team
+            </button>
+            <button data-section="beneficiaries" class="nav-tab">
+                <span class="nav-icon">🎯</span>
+                Beneficiaries
+            </button>
+            <button data-section="services" class="nav-tab">
+                <span class="nav-icon">🏥</span>
+                Services
+            </button>
+            <button data-section="impact" class="nav-tab">
+                <span class="nav-icon">📊</span>
+                Impact
+            </button>
+            <button data-section="wayforward" class="nav-tab">
+                <span class="nav-icon">🚀</span>
+                Way Forward
+            </button>
+            <button data-section="challenges" class="nav-tab">
+                <span class="nav-icon">⚡</span>
+                Challenges
+            </button>
+            <button data-section="stories" class="nav-tab">
+                <span class="nav-icon">💬</span>
+                Stories
+            </button>
+        </div>
+    </nav>
+
+    <!-- ============================================
+         HOME SECTION
+    ============================================ -->
+    <section class="section hero-section" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>SIDC<br><span class="highlight">Dashboard</span></h1>
+                <p>Provision of protection and health services to women, girls and marginalized communities in North, Akkar, Beirut, Mount Lebanon and South Governorates.</p>
+                
+                <div class="project-timeline">
+                    <div class="timeline-header">
+                        <span>Project Timeline</span>
+                        <span><strong>67%</strong> Complete</span>
+                    </div>
+                    <div class="timeline-bar">
+                        <div class="timeline-progress" style="width: 67%;"></div>
+                    </div>
+                    <div class="timeline-labels">
+                        <span>May 2025</span>
+                        <span>Dec 2025 (Now)</span>
+                        <span>April 2026</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-stats-grid">
+                <div class="hero-stat-card">
+                    <div class="icon">🎯</div>
+                    <div class="number">3,475</div>
+                    <div class="label">Total Beneficiaries Reached</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="icon">📈</div>
+                    <div class="number">12</div>
+                    <div class="label">Active Service Areas</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="icon">💼</div>
+                    <div class="number">2,554</div>
+                    <div class="label">Total Sessions Delivered</div>
+                    <div class="stat-breakdown">CM: 539 • Therapy: 1,390 • Psychiatric: 364 • GYN: 261</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="icon">⏳</div>
+                    <div class="number">32</div>
+                    <div class="label">Team Members</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         ABOUT SECTION
+    ============================================ -->
+    <section class="section about-section" id="about">
+        <div class="section-header">
+            <span class="section-number">01</span>
+            <span class="section-label">About The Project</span>
+            <h2 class="section-title">ECHO 2025: A Humanitarian Response</h2>
+        </div>
+        <div class="about-grid">
+            <div class="about-content">
+                <p>The ECHO 2025 project represents a comprehensive humanitarian initiative designed to address the critical health, protection, and psychosocial needs of vulnerable populations.</p>
+                <p>Through strategic partnership with CARE International, SIDC has established a robust network of services that reach those most in need. Our integrated approach combines medical services, mental health support, gender-based violence prevention, and community outreach.</p>
+                
+                <div class="about-features">
+                    <div class="about-feature">
+                        <div class="about-feature-icon">🎯</div>
+                        <div>
+                            <h4>Targeted Approach</h4>
+                            <p>Evidence-based interventions</p>
+                        </div>
+                    </div>
+                    <div class="about-feature">
+                        <div class="about-feature-icon">🤝</div>
+                        <div>
+                            <h4>Community-Led</h4>
+                            <p>Local engagement & ownership</p>
+                        </div>
+                    </div>
+                    <div class="about-feature">
+                        <div class="about-feature-icon">📊</div>
+                        <div>
+                            <h4>Data-Driven</h4>
+                            <p>MEAL toolkit monitoring</p>
+                        </div>
+                    </div>
+                    <div class="about-feature">
+                        <div class="about-feature-icon">💚</div>
+                        <div>
+                            <h4>Holistic Care</h4>
+                            <p>Integrated service delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         TEAM SECTION
+    ============================================ -->
+    <section class="section team-section" id="team">
+        <div class="section-header">
+            <span class="section-number">02</span>
+            <span class="section-label">Our Team</span>
+            <h2 class="section-title">The People Behind Our Impact</h2>
+            <p class="section-desc">A dedicated team of 32 professionals delivering comprehensive services.</p>
+        </div>
+
+        <div class="team-stats">
+            <div class="team-stat-card">
+                <div class="big-number">32</div>
+                <div class="label">Total Team Members</div>
+            </div>
+            <div class="team-stat-card">
+                <div class="big-number">9</div>
+                <div class="label">Role Categories</div>
+            </div>
+        </div>
+
+        <!-- Team Composition Grid -->
+        <div class="team-composition">
+            <h3 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; text-align: center; margin-bottom: 40px;">Team Composition</h3>
+            <div class="team-roles-grid">
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(139, 126, 199, 0.3), rgba(139, 126, 199, 0.1));">🧠</div>
+                    <div class="role-count" style="color: var(--lavender);">18</div>
+                    <div class="role-title">Therapists</div>
+                    <div class="role-desc">Mental Health Support</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(61, 139, 133, 0.3), rgba(61, 139, 133, 0.1));">👥</div>
+                    <div class="role-count" style="color: var(--teal);">4</div>
+                    <div class="role-title">Peer Educators</div>
+                    <div class="role-desc">Community Outreach</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(224, 122, 95, 0.3), rgba(224, 122, 95, 0.1));">🩺</div>
+                    <div class="role-count" style="color: var(--accent);">3</div>
+                    <div class="role-title">Psychiatrists</div>
+                    <div class="role-desc">Clinical Psychiatry</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(212, 165, 116, 0.3), rgba(212, 165, 116, 0.1));">💼</div>
+                    <div class="role-count" style="color: var(--gold);">2</div>
+                    <div class="role-title">Social Workers</div>
+                    <div class="role-desc">Case Management</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(126, 196, 165, 0.3), rgba(126, 196, 165, 0.1));">🏥</div>
+                    <div class="role-count" style="color: var(--mint);">1</div>
+                    <div class="role-title">VCT Officer</div>
+                    <div class="role-desc">Clinic Services</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(91, 143, 212, 0.3), rgba(91, 143, 212, 0.1));">🚐</div>
+                    <div class="role-count" style="color: var(--blue);">1</div>
+                    <div class="role-title">VCT Officer</div>
+                    <div class="role-desc">Outreach Services</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(224, 122, 95, 0.3), rgba(224, 122, 95, 0.1));">👩‍⚕️</div>
+                    <div class="role-count" style="color: var(--accent);">1</div>
+                    <div class="role-title">Gynecologist</div>
+                    <div class="role-desc">Women's Health</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(139, 126, 199, 0.3), rgba(139, 126, 199, 0.1));">👶</div>
+                    <div class="role-count" style="color: var(--lavender);">1</div>
+                    <div class="role-title">Midwife</div>
+                    <div class="role-desc">Maternal Care</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, rgba(61, 139, 133, 0.3), rgba(61, 139, 133, 0.1));">🚗</div>
+                    <div class="role-count" style="color: var(--teal);">1</div>
+                    <div class="role-title">Mobile Unit Driver</div>
+                    <div class="role-desc">Logistics Support</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team by Department Chart -->
+        <div class="team-chart-section" style="margin-top: 60px;">
+            <div class="chart-card" style="max-width: 800px; margin: 0 auto;">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Team Distribution by Department</h3>
+                </div>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="teamChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         BENEFICIARIES SECTION
+    ============================================ -->
+    <section class="section beneficiaries-section-page" id="beneficiaries">
+        <div class="section-header">
+            <span class="section-number">03</span>
+            <span class="section-label">Beneficiaries</span>
+            <h2 class="section-title">Who We Serve</h2>
+            <p class="section-desc">Comprehensive demographic breakdown of the 3,475 individuals reached through our services.</p>
+        </div>
+
+        <!-- Total Beneficiaries Hero -->
+        <div class="beneficiary-hero">
+            <div class="beneficiary-hero-card">
+                <div class="beneficiary-hero-icon">🎯</div>
+                <div class="beneficiary-hero-number">3,475</div>
+                <div class="beneficiary-hero-label">Total Beneficiaries Reached</div>
+                <div class="beneficiary-hero-sublabel">As of December 31, 2025</div>
+            </div>
+        </div>
+
+        <!-- Demographics Cards -->
+        <div class="demographics-triple-grid">
+            <!-- Gender Card -->
+            <div class="demo-card">
+                <div class="demo-card-header">
+                    <div class="icon">👥</div>
+                    <h3>By Gender</h3>
+                </div>
+                <div class="gender-visual">
+                    <div class="gender-item">
+                        <div class="gender-icon-wrapper female">👩</div>
+                        <div class="gender-percent">66%</div>
+                        <div class="gender-count">2,283</div>
+                        <div class="gender-label">Female</div>
+                    </div>
+                    <div class="gender-item">
+                        <div class="gender-icon-wrapper male">👨</div>
+                        <div class="gender-percent">34%</div>
+                        <div class="gender-count">1,192</div>
+                        <div class="gender-label">Male</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Age Card -->
+            <div class="demo-card">
+                <div class="demo-card-header">
+                    <div class="icon">📅</div>
+                    <h3>By Age Group</h3>
+                </div>
+                <div class="age-visual">
+                    <div class="age-item">
+                        <div class="age-icon">👶</div>
+                        <div class="age-info">
+                            <div class="age-label">Children & Youth (5-17)</div>
+                            <div class="age-bar">
+                                <div class="age-bar-fill" style="width: 1.7%; background: linear-gradient(90deg, var(--mint), var(--teal)); min-width: 8px;"></div>
+                            </div>
+                        </div>
+                        <div class="age-numbers">
+                            <span class="age-percent" style="color: var(--mint);">1.7%</span>
+                            <span class="age-count">60</span>
+                        </div>
+                    </div>
+                    <div class="age-item">
+                        <div class="age-icon">👤</div>
+                        <div class="age-info">
+                            <div class="age-label">Adults (18-49)</div>
+                            <div class="age-bar">
+                                <div class="age-bar-fill" style="width: 94.5%; background: linear-gradient(90deg, var(--accent), var(--gold));"></div>
+                            </div>
+                        </div>
+                        <div class="age-numbers">
+                            <span class="age-percent" style="color: var(--accent);">94.5%</span>
+                            <span class="age-count">3,285</span>
+                        </div>
+                    </div>
+                    <div class="age-item">
+                        <div class="age-icon">👴</div>
+                        <div class="age-info">
+                            <div class="age-label">Older Adults (50+)</div>
+                            <div class="age-bar">
+                                <div class="age-bar-fill" style="width: 3.7%; background: linear-gradient(90deg, var(--lavender), var(--blue)); min-width: 8px;"></div>
+                            </div>
+                        </div>
+                        <div class="age-numbers">
+                            <span class="age-percent" style="color: var(--lavender);">3.7%</span>
+                            <span class="age-count">130</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nationality Card -->
+            <div class="demo-card">
+                <div class="demo-card-header">
+                    <div class="icon">🌍</div>
+                    <h3>By Nationality</h3>
+                </div>
+                <div class="nationality-list">
+                    <div class="nationality-item">
+                        <div class="nationality-flag">🇱🇧</div>
+                        <div class="nationality-info">
+                            <div class="nationality-name">Lebanese</div>
+                            <div class="nationality-bar">
+                                <div class="nationality-bar-fill" style="width: 57%; background: linear-gradient(90deg, var(--accent), var(--gold));"></div>
+                            </div>
+                        </div>
+                        <div class="nationality-numbers">
+                            <span class="nationality-percent" style="color: var(--accent);">57%</span>
+                            <span class="nationality-count">1,990</span>
+                        </div>
+                    </div>
+                    <div class="nationality-item">
+                        <div class="nationality-flag">🌍</div>
+                        <div class="nationality-info">
+                            <div class="nationality-name">Other Nationalities</div>
+                            <div class="nationality-bar">
+                                <div class="nationality-bar-fill" style="width: 29%; background: linear-gradient(90deg, var(--teal), var(--mint));"></div>
+                            </div>
+                        </div>
+                        <div class="nationality-numbers">
+                            <span class="nationality-percent" style="color: var(--teal);">29%</span>
+                            <span class="nationality-count">992</span>
+                        </div>
+                    </div>
+                    <div class="nationality-item">
+                        <div class="nationality-flag">🇸🇾</div>
+                        <div class="nationality-info">
+                            <div class="nationality-name">Syrian</div>
+                            <div class="nationality-bar">
+                                <div class="nationality-bar-fill" style="width: 14%; background: linear-gradient(90deg, var(--lavender), var(--blue));"></div>
+                            </div>
+                        </div>
+                        <div class="nationality-numbers">
+                            <span class="nationality-percent" style="color: var(--lavender);">14%</span>
+                            <span class="nationality-count">475</span>
+                        </div>
+                    </div>
+                    <div class="nationality-item">
+                        <div class="nationality-flag">🇵🇸</div>
+                        <div class="nationality-info">
+                            <div class="nationality-name">PRL (Palestinian)</div>
+                            <div class="nationality-bar">
+                                <div class="nationality-bar-fill" style="width: 0.5%; background: linear-gradient(90deg, var(--gold), var(--accent)); min-width: 8px;"></div>
+                            </div>
+                        </div>
+                        <div class="nationality-numbers">
+                            <span class="nationality-percent" style="color: var(--gold);">0.5%</span>
+                            <span class="nationality-count">18</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demographics Charts -->
+        <div class="demographics-charts-grid">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Gender Distribution</h3>
+                </div>
+                <div class="chart-container" style="height: 280px;">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Age Distribution</h3>
+                </div>
+                <div class="chart-container" style="height: 280px;">
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Nationality Distribution</h3>
+                </div>
+                <div class="chart-container" style="height: 280px;">
+                    <canvas id="nationalityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SERVICES SECTION - TARGET VS REACH
+    ============================================ -->
+    <section class="section services-section" id="services">
+        <div class="section-header">
+            <span class="section-number">04</span>
+            <span class="section-label">Services & Progress</span>
+            <h2 class="section-title">Target vs. Reach Tracker</h2>
+            <p class="section-desc">Real-time monitoring of our service delivery against project targets. Data as of December 31, 2025 with 4 months remaining.</p>
+        </div>
+
+        <div class="services-grid">
+            <!-- Case Management -->
+            <div class="service-card" data-category="protection">
+                <div class="service-card-header">
+                    <div class="service-icon">📋</div>
+                    <div>
+                        <h3>Case Management (Open Cases)</h3>
+                        <span class="category">Protection</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">76</span>
+                            <span class="target-number">/ 100 target</span>
+                        </div>
+                        <span class="progress-percent on-track">76%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill on-track" style="width: 76%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>24 remaining to target</span>
+                        <span>4 months left</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ECA Case Management -->
+            <div class="service-card" data-category="protection">
+                <div class="service-card-header">
+                    <div class="service-icon">👶</div>
+                    <div>
+                        <h3>ECA Case Management</h3>
+                        <span class="category">Protection</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">43</span>
+                            <span class="target-number">/ 54 target</span>
+                        </div>
+                        <span class="progress-percent on-track">80%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill on-track" style="width: 80%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>11 remaining to target</span>
+                        <span>4 months left</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ECA Violations -->
+            <div class="service-card" data-category="protection">
+                <div class="service-card-header">
+                    <div class="service-icon">⚠️</div>
+                    <div>
+                        <h3>ECA Violations Documented</h3>
+                        <span class="category">Protection</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">37</span>
+                            <span class="target-number">/ 36 target</span>
+                        </div>
+                        <span class="progress-percent exceeded">103% ✓</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill exceeded" style="width: 100%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>🎉 Target exceeded by 1</span>
+                        <span>Complete</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Individual Therapy -->
+            <div class="service-card" data-category="mental-health">
+                <div class="service-card-header">
+                    <div class="service-icon">🧠</div>
+                    <div>
+                        <h3>Individual Therapy</h3>
+                        <span class="category">Mental Health</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">406</span>
+                            <span class="target-number">/ 300 target</span>
+                        </div>
+                        <span class="progress-percent exceeded">135% ✓</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill exceeded" style="width: 100%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>🎉 Target exceeded by 106</span>
+                        <span>Complete</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dignity Kits & PSEA -->
+            <div class="service-card" data-category="protection">
+                <div class="service-card-header">
+                    <div class="service-icon">🎒</div>
+                    <div>
+                        <h3>Dignity Kits & PSEA Awareness</h3>
+                        <span class="category">Protection</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">13</span>
+                            <span class="target-number">/ 100 target</span>
+                        </div>
+                        <span class="progress-percent at-risk">13%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill at-risk" style="width: 13%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>⚠️ 87 remaining to target</span>
+                        <span>Needs acceleration</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GBV/Protection/SRH Awareness -->
+            <div class="service-card" data-category="outreach">
+                <div class="service-card-header">
+                    <div class="service-icon">📢</div>
+                    <div>
+                        <h3>Awareness: GBV/Protection/SRH</h3>
+                        <span class="category">Outreach</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">1,679</span>
+                            <span class="target-number">/ 2,135 target</span>
+                        </div>
+                        <span class="progress-percent on-track">79%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill on-track" style="width: 79%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>456 remaining to target</span>
+                        <span>4 months left</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documentation of Violations -->
+            <div class="service-card" data-category="protection">
+                <div class="service-card-header">
+                    <div class="service-icon">📝</div>
+                    <div>
+                        <h3>Documentation of Violations</h3>
+                        <span class="category">Protection</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">48</span>
+                            <span class="target-number">/ 80 target</span>
+                        </div>
+                        <span class="progress-percent on-track">60%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill on-track" style="width: 60%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>32 remaining to target</span>
+                        <span>4 months left</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MH Open Cases -->
+            <div class="service-card" data-category="mental-health">
+                <div class="service-card-header">
+                    <div class="service-icon">💚</div>
+                    <div>
+                        <h3>Mental Health (Open Cases)</h3>
+                        <span class="category">Mental Health</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">188</span>
+                            <span class="target-number">/ 200 target</span>
+                        </div>
+                        <span class="progress-percent on-track">94%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill on-track" style="width: 94%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>12 remaining to target</span>
+                        <span>On track</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Psychiatric Individuals -->
+            <div class="service-card" data-category="mental-health">
+                <div class="service-card-header">
+                    <div class="service-icon">🩺</div>
+                    <div>
+                        <h3>Psychiatric Individuals</h3>
+                        <span class="category">Mental Health</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">218</span>
+                            <span class="target-number">/ 100 target</span>
+                        </div>
+                        <span class="progress-percent exceeded">218% ✓</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill exceeded" style="width: 100%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>🎉 Target exceeded by 118</span>
+                        <span>Complete</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Outreach SRH -->
+            <div class="service-card" data-category="outreach">
+                <div class="service-card-header">
+                    <div class="service-icon">🚐</div>
+                    <div>
+                        <h3>Mobile Outreach SRH Awareness</h3>
+                        <span class="category">Outreach</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">1,603</span>
+                            <span class="target-number">/ 2,035 target</span>
+                        </div>
+                        <span class="progress-percent on-track">79%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill on-track" style="width: 79%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>432 remaining to target</span>
+                        <span>4 months left</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GYNO -->
+            <div class="service-card" data-category="health">
+                <div class="service-card-header">
+                    <div class="service-icon">👩‍⚕️</div>
+                    <div>
+                        <h3>Gynecological Services</h3>
+                        <span class="category">Health</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">346</span>
+                            <span class="target-number">/ 400 target</span>
+                        </div>
+                        <span class="progress-percent on-track">87%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill on-track" style="width: 87%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>54 remaining to target</span>
+                        <span>On track</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VCT -->
+            <div class="service-card" data-category="health">
+                <div class="service-card-header">
+                    <div class="service-icon">🏥</div>
+                    <div>
+                        <h3>VCT Services</h3>
+                        <span class="category">Health</span>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-numbers">
+                            <span class="reach-number">1,386</span>
+                            <span class="target-number">/ 2,800 target</span>
+                        </div>
+                        <span class="progress-percent needs-attention">49%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill needs-attention" style="width: 49%;"></div>
+                    </div>
+                    <div class="remaining-info">
+                        <span>1,414 remaining to target</span>
+                        <span>Needs attention</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sessions Summary -->
+        <div class="sessions-grid">
+            <div class="session-card">
+                <div class="icon">📋</div>
+                <div class="number">539</div>
+                <div class="label">CM Sessions</div>
+                <div class="sublabel">Target: 800 | Remaining: 261</div>
+            </div>
+            <div class="session-card">
+                <div class="icon">🧠</div>
+                <div class="number">1,390</div>
+                <div class="label">Therapy Sessions</div>
+                <div class="sublabel">Delivered to date</div>
+            </div>
+            <div class="session-card">
+                <div class="icon">🩺</div>
+                <div class="number">364</div>
+                <div class="label">Psychiatric Sessions</div>
+                <div class="sublabel">Delivered to date</div>
+            </div>
+            <div class="session-card">
+                <div class="icon">👩‍⚕️</div>
+                <div class="number">8</div>
+                <div class="label">GYN Follow-ups</div>
+                <div class="sublabel">Women with 3+ visits</div>
+            </div>
+        </div>
+
+        <!-- Case Closure Section -->
+        <div class="case-closure-section">
+            <h3 class="closure-title">📁 Case Closure Progress</h3>
+            <p class="closure-desc">Tracking successful case resolutions and beneficiary transitions to stability</p>
+            <div class="closure-grid">
+                <div class="closure-card">
+                    <div class="closure-header">
+                        <div class="closure-icon">📋</div>
+                        <div class="closure-info">
+                            <h4>Case Management</h4>
+                            <span class="closure-subtitle">Closed Cases</span>
+                        </div>
+                    </div>
+                    <div class="closure-stats">
+                        <div class="closure-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">100</span>
+                        </div>
+                        <div class="closure-stat">
+                            <span class="stat-label">Closed</span>
+                            <span class="stat-value highlight">52</span>
+                        </div>
+                        <div class="closure-stat">
+                            <span class="stat-label">Remaining</span>
+                            <span class="stat-value remaining">48</span>
+                        </div>
+                    </div>
+                    <div class="closure-progress">
+                        <div class="closure-progress-bar">
+                            <div class="closure-progress-fill" style="width: 52%;"></div>
+                        </div>
+                        <span class="closure-percent">52%</span>
+                    </div>
+                </div>
+                <div class="closure-card">
+                    <div class="closure-header">
+                        <div class="closure-icon">🧠</div>
+                        <div class="closure-info">
+                            <h4>Mental Health Individuals</h4>
+                            <span class="closure-subtitle">Closed Cases</span>
+                        </div>
+                    </div>
+                    <div class="closure-stats">
+                        <div class="closure-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">200</span>
+                        </div>
+                        <div class="closure-stat">
+                            <span class="stat-label">Closed</span>
+                            <span class="stat-value highlight">117</span>
+                        </div>
+                        <div class="closure-stat">
+                            <span class="stat-label">Remaining</span>
+                            <span class="stat-value remaining">83</span>
+                        </div>
+                    </div>
+                    <div class="closure-progress">
+                        <div class="closure-progress-bar">
+                            <div class="closure-progress-fill" style="width: 58.5%;"></div>
+                        </div>
+                        <span class="closure-percent">58.5%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         IMPACT DASHBOARD
+    ============================================ -->
+    <section class="section impact-section" id="impact">
+        <div class="section-header">
+            <span class="section-number">05</span>
+            <span class="section-label">Impact Dashboard</span>
+            <h2 class="section-title">Overall Progress Summary</h2>
+            <p class="section-desc">Visual overview of project performance across all service areas.</p>
+        </div>
+
+        <div class="impact-summary">
+            <div class="summary-card">
+                <div class="label">Targets Exceeded</div>
+                <div class="value">3</div>
+                <div class="desc">Services above 100%</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">On Track</div>
+                <div class="value">7</div>
+                <div class="desc">Services at 60%+</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Needs Attention</div>
+                <div class="value">1</div>
+                <div class="desc">Services at 40-59%</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">At Risk</div>
+                <div class="value">1</div>
+                <div class="desc">Services below 40%</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Target vs. Reach Overview</h3>
+                    <span class="chart-badge">All Services</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="targetReachChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Progress by Category</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid" style="margin-top: 30px;">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Sessions Breakdown</h3>
+                </div>
+                <div class="chart-container" style="height: 280px;">
+                    <canvas id="sessionsChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-card-title">Achievement Status</h3>
+                </div>
+                <div class="chart-container" style="height: 280px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         WAY FORWARD SECTION
+    ============================================ -->
+    <section class="section wayforward-section" id="wayforward">
+        <div class="section-header">
+            <span class="section-number">06</span>
+            <span class="section-label">Way Forward</span>
+            <h2 class="section-title">Strategic Plan: January - April 2026</h2>
+            <p class="section-desc">A focused 4-month action plan to achieve remaining targets and maximize impact before project completion.</p>
+        </div>
+
+        <!-- Timeline Banner -->
+        <div class="timeline-banner">
+            <div class="timeline-info">
+                <div class="timeline-item">
+                    <span class="timeline-label">Project End</span>
+                    <span class="timeline-value">April 30, 2026</span>
+                </div>
+                <div class="timeline-item">
+                    <span class="timeline-label">Days Remaining</span>
+                    <span class="timeline-value">~120 Days</span>
+                </div>
+                <div class="timeline-item">
+                    <span class="timeline-label">Months Left</span>
+                    <span class="timeline-value">4 Months</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Actions Grid -->
+        <div class="priority-section">
+            <h3 class="subsection-title">🎯 Priority Indicators & Monthly Targets</h3>
+            <p class="subsection-desc">Services requiring accelerated action to meet project targets</p>
+            
+            <div class="priority-grid">
+                <!-- Critical Priority - VCT -->
+                <div class="priority-card critical">
+                    <div class="priority-badge critical">🔴 Critical Priority</div>
+                    <div class="priority-header">
+                        <div class="priority-icon">🏥</div>
+                        <div>
+                            <h4>VCT Services</h4>
+                            <span class="priority-category">Health</span>
+                        </div>
+                    </div>
+                    <div class="priority-stats">
+                        <div class="priority-stat">
+                            <span class="stat-label">Current</span>
+                            <span class="stat-value">1,386</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">2,800</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Gap</span>
+                            <span class="stat-value gap">1,414</span>
+                        </div>
+                    </div>
+                    <div class="monthly-breakdown">
+                        <h5>Monthly Target: <strong>354/month</strong></h5>
+                        <div class="month-targets">
+                            <div class="month-target">
+                                <span>Jan</span>
+                                <span class="target-num">354</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Feb</span>
+                                <span class="target-num">354</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Mar</span>
+                                <span class="target-num">354</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Apr</span>
+                                <span class="target-num">352</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="priority-actions">
+                        <h5>Key Actions:</h5>
+                        <ul>
+                            <li>Schedule testing days in order to reach the remaining target</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Critical Priority - Dignity Kits -->
+                <div class="priority-card critical">
+                    <div class="priority-badge critical">🔴 Critical Priority</div>
+                    <div class="priority-header">
+                        <div class="priority-icon">🎒</div>
+                        <div>
+                            <h4>Dignity Kits & PSEA</h4>
+                            <span class="priority-category">Protection</span>
+                        </div>
+                    </div>
+                    <div class="priority-stats">
+                        <div class="priority-stat">
+                            <span class="stat-label">Current</span>
+                            <span class="stat-value">13</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">100</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Gap</span>
+                            <span class="stat-value gap">87</span>
+                        </div>
+                    </div>
+                    <div class="monthly-breakdown">
+                        <h5>Monthly Target: <strong>22/month</strong></h5>
+                        <div class="month-targets">
+                            <div class="month-target">
+                                <span>Jan</span>
+                                <span class="target-num">22</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Feb</span>
+                                <span class="target-num">22</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Mar</span>
+                                <span class="target-num">22</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Apr</span>
+                                <span class="target-num">21</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="priority-actions">
+                        <h5>Key Actions:</h5>
+                        <ul>
+                            <li>Target people in case management for kits</li>
+                            <li>Coordinate with protection team for distribution</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- On Track - Documentation -->
+                <div class="priority-card moderate">
+                    <div class="priority-badge moderate">🟢 On Track</div>
+                    <div class="priority-header">
+                        <div class="priority-icon">📝</div>
+                        <div>
+                            <h4>Documentation of Violations</h4>
+                            <span class="priority-category">Protection</span>
+                        </div>
+                    </div>
+                    <div class="priority-stats">
+                        <div class="priority-stat">
+                            <span class="stat-label">Current</span>
+                            <span class="stat-value">48</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">80</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Gap</span>
+                            <span class="stat-value gap">32</span>
+                        </div>
+                    </div>
+                    <div class="monthly-breakdown">
+                        <h5>Monthly Target: <strong>8/month</strong></h5>
+                        <div class="month-targets">
+                            <div class="month-target">
+                                <span>Jan</span>
+                                <span class="target-num">8</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Feb</span>
+                                <span class="target-num">8</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Mar</span>
+                                <span class="target-num">8</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Apr</span>
+                                <span class="target-num">8</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="priority-actions">
+                        <h5>Key Actions:</h5>
+                        <ul>
+                            <li>Complete reach by April</li>
+                            <li>Share final report about all the documented cases</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- High Priority - GBV Awareness -->
+                <div class="priority-card high">
+                    <div class="priority-badge high">🟡 High Priority</div>
+                    <div class="priority-header">
+                        <div class="priority-icon">📢</div>
+                        <div>
+                            <h4>GBV/Protection/SRH Awareness</h4>
+                            <span class="priority-category">Outreach</span>
+                        </div>
+                    </div>
+                    <div class="priority-stats">
+                        <div class="priority-stat">
+                            <span class="stat-label">Current</span>
+                            <span class="stat-value">1,679</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">2,135</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Gap</span>
+                            <span class="stat-value gap">456</span>
+                        </div>
+                    </div>
+                    <div class="monthly-breakdown">
+                        <h5>Monthly Target: <strong>114/month</strong></h5>
+                        <div class="month-targets">
+                            <div class="month-target">
+                                <span>Jan</span>
+                                <span class="target-num">114</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Feb</span>
+                                <span class="target-num">114</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Mar</span>
+                                <span class="target-num">114</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Apr</span>
+                                <span class="target-num">114</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="priority-actions">
+                        <h5>Key Actions:</h5>
+                        <ul>
+                            <li>Assign peer educators to conduct sessions in the north</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- High Priority - Mobile Outreach -->
+                <div class="priority-card high">
+                    <div class="priority-badge high">🟡 High Priority</div>
+                    <div class="priority-header">
+                        <div class="priority-icon">🚐</div>
+                        <div>
+                            <h4>Mobile Outreach SRH</h4>
+                            <span class="priority-category">Outreach</span>
+                        </div>
+                    </div>
+                    <div class="priority-stats">
+                        <div class="priority-stat">
+                            <span class="stat-label">Current</span>
+                            <span class="stat-value">1,603</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">2,035</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Gap</span>
+                            <span class="stat-value gap">432</span>
+                        </div>
+                    </div>
+                    <div class="monthly-breakdown">
+                        <h5>Monthly Target: <strong>108/month</strong></h5>
+                        <div class="month-targets">
+                            <div class="month-target">
+                                <span>Jan</span>
+                                <span class="target-num">108</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Feb</span>
+                                <span class="target-num">108</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Mar</span>
+                                <span class="target-num">108</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Apr</span>
+                                <span class="target-num">108</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="priority-actions">
+                        <h5>Key Actions:</h5>
+                        <ul>
+                            <li>Finalize reach in the north</li>
+                            <li>Coordinate with partners to complete the activity</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Moderate Priority - CM Sessions -->
+                <div class="priority-card moderate">
+                    <div class="priority-badge moderate">🟢 On Track</div>
+                    <div class="priority-header">
+                        <div class="priority-icon">📋</div>
+                        <div>
+                            <h4>CM Sessions</h4>
+                            <span class="priority-category">Protection</span>
+                        </div>
+                    </div>
+                    <div class="priority-stats">
+                        <div class="priority-stat">
+                            <span class="stat-label">Current</span>
+                            <span class="stat-value">539</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Target</span>
+                            <span class="stat-value">800</span>
+                        </div>
+                        <div class="priority-stat">
+                            <span class="stat-label">Gap</span>
+                            <span class="stat-value gap">261</span>
+                        </div>
+                    </div>
+                    <div class="monthly-breakdown">
+                        <h5>Monthly Target: <strong>65/month</strong></h5>
+                        <div class="month-targets">
+                            <div class="month-target">
+                                <span>Jan</span>
+                                <span class="target-num">65</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Feb</span>
+                                <span class="target-num">65</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Mar</span>
+                                <span class="target-num">65</span>
+                            </div>
+                            <div class="month-target">
+                                <span>Apr</span>
+                                <span class="target-num">66</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="priority-actions">
+                        <h5>Key Actions:</h5>
+                        <ul>
+                            <li>Maintain current session frequency</li>
+                            <li>Follow up with existing cases regularly</li>
+                            <li>Ensure timely case closures</li>
+                            <li>Document all sessions properly</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Table -->
+        <div class="summary-table-section">
+            <h3 class="subsection-title">📊 Complete Gap Analysis & Monthly Targets</h3>
+            <div class="table-wrapper">
+                <table class="gap-table">
+                    <thead>
+                        <tr>
+                            <th>Indicator</th>
+                            <th>Target</th>
+                            <th>Reached</th>
+                            <th>Gap</th>
+                            <th>%</th>
+                            <th>Monthly Need</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="exceeded">
+                            <td>Individual Therapy</td>
+                            <td>300</td>
+                            <td>406</td>
+                            <td>+106</td>
+                            <td>135%</td>
+                            <td>-</td>
+                            <td><span class="status-badge exceeded">✓ Exceeded</span></td>
+                        </tr>
+                        <tr class="exceeded">
+                            <td>Psychiatric Individuals</td>
+                            <td>100</td>
+                            <td>218</td>
+                            <td>+118</td>
+                            <td>218%</td>
+                            <td>-</td>
+                            <td><span class="status-badge exceeded">✓ Exceeded</span></td>
+                        </tr>
+                        <tr class="exceeded">
+                            <td>ECA Violations</td>
+                            <td>36</td>
+                            <td>37</td>
+                            <td>+1</td>
+                            <td>103%</td>
+                            <td>-</td>
+                            <td><span class="status-badge exceeded">✓ Exceeded</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>MH Open Cases</td>
+                            <td>200</td>
+                            <td>188</td>
+                            <td>12</td>
+                            <td>94%</td>
+                            <td>3/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>GYNO Services</td>
+                            <td>400</td>
+                            <td>346</td>
+                            <td>54</td>
+                            <td>87%</td>
+                            <td>14/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>ECA Case Management</td>
+                            <td>54</td>
+                            <td>43</td>
+                            <td>11</td>
+                            <td>80%</td>
+                            <td>3/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>GBV/Protection Awareness</td>
+                            <td>2,135</td>
+                            <td>1,679</td>
+                            <td>456</td>
+                            <td>79%</td>
+                            <td>114/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>Mobile Outreach SRH</td>
+                            <td>2,035</td>
+                            <td>1,603</td>
+                            <td>432</td>
+                            <td>79%</td>
+                            <td>108/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>Case Management (Open)</td>
+                            <td>100</td>
+                            <td>76</td>
+                            <td>24</td>
+                            <td>76%</td>
+                            <td>6/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>CM Sessions</td>
+                            <td>800</td>
+                            <td>539</td>
+                            <td>261</td>
+                            <td>67%</td>
+                            <td>65/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="needs-attention">
+                            <td>VCT Services</td>
+                            <td>2,800</td>
+                            <td>1,386</td>
+                            <td>1,414</td>
+                            <td>49%</td>
+                            <td>354/mo</td>
+                            <td><span class="status-badge needs-attention">⚠ Critical</span></td>
+                        </tr>
+                        <tr class="on-track">
+                            <td>Documentation Violations</td>
+                            <td>80</td>
+                            <td>48</td>
+                            <td>32</td>
+                            <td>60%</td>
+                            <td>8/mo</td>
+                            <td><span class="status-badge on-track">On Track</span></td>
+                        </tr>
+                        <tr class="at-risk">
+                            <td>Dignity Kits & PSEA</td>
+                            <td>100</td>
+                            <td>13</td>
+                            <td>87</td>
+                            <td>13%</td>
+                            <td>22/mo</td>
+                            <td><span class="status-badge at-risk">🔴 At Risk</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Monthly Action Plan -->
+        <div class="monthly-plan-section">
+            <h3 class="subsection-title">📅 Monthly Action Plan</h3>
+            <div class="monthly-plan-grid">
+                <div class="month-card">
+                    <div class="month-header jan">
+                        <span class="month-name">January 2026</span>
+                        <span class="month-focus">Acceleration Launch</span>
+                    </div>
+                    <div class="month-content">
+                        <ul>
+                            <li>Conduct peer training</li>
+                            <li>Start outreach in the north</li>
+                            <li>Launch testing days at the clinic</li>
+                            <li>Distribution of kits</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="month-card">
+                    <div class="month-header feb">
+                        <span class="month-name">February 2026</span>
+                        <span class="month-focus">Scale & Expand</span>
+                    </div>
+                    <div class="month-content">
+                        <ul>
+                            <li>Start outreach in the north</li>
+                            <li>Launch testing days at the clinic</li>
+                            <li>Distribution of kits</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="month-card">
+                    <div class="month-header mar">
+                        <span class="month-name">March 2026</span>
+                        <span class="month-focus">Intensify & Monitor</span>
+                    </div>
+                    <div class="month-content">
+                        <ul>
+                            <li>Real-time tracking dashboard</li>
+                            <li>Emergency resource allocation</li>
+                            <li>Final push planning</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="month-card">
+                    <div class="month-header apr">
+                        <span class="month-name">April 2026</span>
+                        <span class="month-focus">Final Sprint & Close</span>
+                    </div>
+                    <div class="month-content">
+                        <ul>
+                            <li>All-hands target completion</li>
+                            <li>Final beneficiary registrations</li>
+                            <li>Documentation finalization</li>
+                            <li>Data verification & cleanup</li>
+                            <li>End-of-project reporting</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ============================================
+         CHALLENGES SECTION
+    ============================================ -->
+    <section class="section challenges-section" id="challenges">
+        <div class="section-header">
+            <span class="section-number">07</span>
+            <span class="section-label">Challenges</span>
+            <h2 class="section-title">Project & Operational Challenges</h2>
+            <p class="section-desc">Transparency about the obstacles we face helps stakeholders understand the complexity of humanitarian service delivery.</p>
+        </div>
+
+        <div class="challenges-grid">
+            <div class="challenge-card">
+                <div class="challenge-number">01</div>
+                <div class="challenge-content">
+                    <h3>Implementation in the North</h3>
+                    <p>The implementation in the North was delayed due to limited human resource capacity, as well as the lack of available outreach and transportation budgets. These constraints affected our ability to conduct activities as planned. In addition, the RDFL sessions were not aligned with our planned timelines, and transportation costs were not available for participants to attend the sessions. As a result, attendance was significantly impacted, as individuals are unable to participate without transportation support.</p>
+                </div>
+            </div>
+            <div class="challenge-card">
+                <div class="challenge-number">02</div>
+                <div class="challenge-content">
+                    <h3>Dignity Kits Distribution</h3>
+                    <p>The distribution of dignity kits faced several challenges. The kits were received later than expected, approximately five months after the start of the project, which caused delays in distribution. Additionally, the kits were initially designed for the FAB (Female at Birth) population and were not tailored to the needs of the LGBTQ+ community. Given that the majority of the target population consists of LGBTQ+ individuals, this posed a significant limitation. However, SIDC coordinated with CARE and agreed that the dignity kits could also be distributed to non-FAB individuals by removing items specifically designated for females.</p>
+                </div>
+            </div>
+            <div class="challenge-card full-width">
+                <div class="challenge-number">03</div>
+                <div class="challenge-content">
+                    <h3>Reach Target (2,900 Individuals)</h3>
+                    <p>The target reach of 2,900 individuals is achievable; however, multiple projects are being implemented concurrently. This requires the reach to be strategically distributed across projects to ensure effective implementation without overstretching available resources.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         STORIES SECTION
+    ============================================ -->
+    <section class="section stories-section" id="stories">
+        <div class="section-header">
+            <span class="section-number">08</span>
+            <span class="section-label">Success Stories</span>
+            <h2 class="section-title">Real Lives, Real Impact</h2>
+            <p class="section-desc">Behind every statistic is a human story. These case studies demonstrate the life-changing impact of integrated, trauma-informed care.</p>
+        </div>
+
+        <div class="stories-grid-featured">
+            <!-- Story 1: GYN Patient -->
+            <div class="story-card-featured">
+                <div class="story-image-featured gyn">
+                    <div class="story-icon-large">👩‍⚕️</div>
+                    <span class="story-tag">Gynecology & Mental Health</span>
+                </div>
+                <div class="story-content-featured">
+                    <div class="story-header">
+                        <h3>Healing Through Trauma-Informed Care</h3>
+                        <span class="story-services">Services: GYN Consultation • Mental Health Support</span>
+                    </div>
+                    
+                    <div class="story-journey">
+                        <div class="journey-step challenge">
+                            <div class="step-icon">😔</div>
+                            <div class="step-content">
+                                <h4>The Challenge</h4>
+                                <p>A female patient presented to SIDC with ongoing gynecological pain and documented psychological trauma resulting from prior non-anesthetized gynecological procedures. She had endured approximately six months of persistent symptoms and had resorted to self-medication due to fear of seeking medical care.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step intervention">
+                            <div class="step-icon">🏥</div>
+                            <div class="step-content">
+                                <h4>SIDC Intervention</h4>
+                                <p>Following referral to the SIDC gynecology department, a structured clinical assessment was performed addressing both the physical condition and trauma-related response to care. Our team implemented trauma-informed clinical management, ensuring the patient felt safe and respected throughout the process.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step outcome">
+                            <div class="step-icon">🌟</div>
+                            <div class="step-content">
+                                <h4>The Outcome</h4>
+                                <p>A correct diagnosis was established and appropriate treatment was implemented. The patient demonstrated significant improvement in symptoms, resolution of trauma-related distress during care, and provided positive feedback regarding the effectiveness and professionalism of the treatment received.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="story-quote-featured">
+                        <span class="quote-icon">❝</span>
+                        <p>For the first time in months, I felt safe receiving care. They understood my fears and treated me with dignity.</p>
+                    </div>
+
+                    <div class="story-impact">
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>6 months of symptoms resolved</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Trauma-related distress addressed</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Trust in healthcare restored</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story 2: VCT Patient -->
+            <div class="story-card-featured">
+                <div class="story-image-featured vct">
+                    <div class="story-icon-large">💚</div>
+                    <span class="story-tag">VCT & Mental Health</span>
+                </div>
+                <div class="story-content-featured">
+                    <div class="story-header">
+                        <h3>From Crisis to Recovery</h3>
+                        <span class="story-services">Services: VCT • Crisis Intervention • Psychiatric Care • Adherence Support</span>
+                    </div>
+                    
+                    <div class="story-journey">
+                        <div class="journey-step challenge">
+                            <div class="step-icon">😔</div>
+                            <div class="step-content">
+                                <h4>The Challenge</h4>
+                                <p>A male patient tested positive for HIV at SIDC and subsequently experienced severe psychological distress, including suicidal ideation, social withdrawal, job cessation, and complete refusal of antiretroviral treatment. He was in immediate crisis and at significant risk.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step intervention">
+                            <div class="step-icon">🏥</div>
+                            <div class="step-content">
+                                <h4>SIDC Intervention</h4>
+                                <p>Immediate intervention was provided by the VCT team, who conducted extended and repeated counseling sessions via multiple phone calls to ensure patient safety and stabilization. Following risk assessment, the patient was referred to mental health services at Esale for psychiatric evaluation and treatment.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step outcome">
+                            <div class="step-icon">🌟</div>
+                            <div class="step-content">
+                                <h4>The Outcome</h4>
+                                <p>With continued follow-up and adherence support, the patient resumed antiretroviral therapy, returned to his employment, and demonstrated significant improvement in mental health status and social functioning. He transformed from crisis to stability.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="story-quote-featured">
+                        <span class="quote-icon">❝</span>
+                        <p>They didn't give up on me when I had given up on myself. Their calls saved my life.</p>
+                    </div>
+
+                    <div class="story-impact">
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Suicidal crisis resolved</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>ART treatment resumed</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Employment restored</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Social functioning improved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story 3: Trans Woman Protection Case -->
+            <div class="story-card-featured full-width">
+                <div class="story-image-featured protection">
+                    <div class="story-icon-large">🛡️</div>
+                    <span class="story-tag">Protection & Case Management</span>
+                </div>
+                <div class="story-content-featured">
+                    <div class="story-header">
+                        <h3>Dignity Preserved: Preventing Homelessness Through Protection Services</h3>
+                        <span class="story-services">Services: Case Management • Protection Support • Psychosocial Assistance • Multi-Sector Coordination</span>
+                    </div>
+                    
+                    <div class="story-journey">
+                        <div class="journey-step challenge">
+                            <div class="step-icon">😔</div>
+                            <div class="step-content">
+                                <h4>The Challenge</h4>
+                                <p>A trans-woman facing imminent risk of eviction due to discrimination and stigma was identified through project activities and referred to SIDC for support. The beneficiary presented with significant protection risks, housing instability, and limited access to services.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step intervention">
+                            <div class="step-icon">🏥</div>
+                            <div class="step-content">
+                                <h4>SIDC Intervention</h4>
+                                <p>Through structured case management, the project facilitated access to protection support, psychosocial assistance, and coordination with relevant service providers to prevent eviction and ensure temporary stabilization.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="journey-step outcome">
+                            <div class="step-icon">🌟</div>
+                            <div class="step-content">
+                                <h4>The Outcome</h4>
+                                <p>Continuous follow-up and referrals contributed to improved safety, preservation of dignity, and reduced risk of homelessness. The beneficiary achieved stability and continues to receive support.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="story-quote-featured">
+                        <span class="quote-icon">❝</span>
+                        <p>When everyone else closed their doors, SIDC opened theirs. They saw me as a person deserving of safety and respect.</p>
+                    </div>
+
+                    <div class="story-impact">
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Eviction prevented</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Housing stabilized</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Protection risks reduced</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Dignity preserved</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-icon">✓</span>
+                            <span>Ongoing support established</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Takeaways -->
+        <div class="stories-takeaways">
+            <h3>What These Stories Demonstrate</h3>
+            <div class="takeaways-grid">
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">🔗</div>
+                    <h4>Integrated Care Model</h4>
+                    <p>Physical health and mental health services working together for holistic patient outcomes.</p>
+                </div>
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">💜</div>
+                    <h4>Trauma-Informed Approach</h4>
+                    <p>Understanding patient history and adapting care to address both medical needs and psychological safety.</p>
+                </div>
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">📞</div>
+                    <h4>Persistent Follow-Up</h4>
+                    <p>Continuous engagement and support even when patients are in crisis or disengaged from care.</p>
+                </div>
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">🤝</div>
+                    <h4>Referral Networks</h4>
+                    <p>Strong partnerships enabling seamless referrals to specialized services when needed.</p>
+                </div>
+            </div>
+        </div>
+
+        <p style="text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 0.9rem;">*Details modified to protect patient confidentiality</p>
+    </section>
+
+    <!-- ============================================
+         FOOTER
+    ============================================ -->
+    <footer class="footer">
+        <div class="footer-content">
+            <span class="footer-logo">SIDC</span>
+            <span class="footer-text">© 2025 SIDC | ECHO 2025 Project</span>
+            <div class="footer-partner">
+                In partnership with <span>CARE International</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================
+         JAVASCRIPT
+    ============================================ -->
+    <script>
+        // Navigation
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const sections = document.querySelectorAll('section[id]');
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const targetId = this.getAttribute('data-section');
+                const targetSection = document.getElementById(targetId);
+                
+                if (targetSection) {
+                    const navHeight = document.querySelector('.main-nav').offsetHeight;
+                    const headerHeight = document.querySelector('.top-header').offsetHeight;
+                    const targetPosition = targetSection.offsetTop - navHeight - headerHeight + 60;
+                    
+                    window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const navHeight = document.querySelector('.main-nav').offsetHeight;
+            const headerHeight = document.querySelector('.top-header').offsetHeight;
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - navHeight - headerHeight - 100;
+                if (window.scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navTabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-section') === current) {
+                    tab.classList.add('active');
+                }
+            });
+        });
+
+        // Charts
+        Chart.defaults.color = 'rgba(255,255,255,0.7)';
+        Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+        // Target vs Reach Chart
+        const targetReachCtx = document.getElementById('targetReachChart').getContext('2d');
+        new Chart(targetReachCtx, {
+            type: 'bar',
+            data: {
+                labels: ['CM', 'ECA CM', 'ECA Viol.', 'Therapy', 'Dignity', 'GBV Aware', 'Doc Viol.', 'MH Cases', 'Psych', 'Mobile', 'GYNO', 'VCT'],
+                datasets: [
+                    {
+                        label: 'Target',
+                        data: [100, 54, 36, 300, 100, 2135, 100, 200, 100, 2035, 400, 2800],
+                        backgroundColor: 'rgba(255,255,255,0.2)',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Reach',
+                        data: [76, 43, 37, 406, 13, 1679, 48, 188, 218, 1603, 346, 1386],
+                        backgroundColor: function(context) {
+                            const value = context.raw;
+                            const target = [100, 54, 36, 300, 100, 2135, 100, 200, 100, 2035, 400, 2800][context.dataIndex];
+                            const percent = (value / target) * 100;
+                            if (percent >= 100) return '#4CAF50';
+                            if (percent >= 70) return '#3D8B85';
+                            if (percent >= 40) return '#FFD54F';
+                            return '#E57373';
+                        },
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12 } }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Category Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Protection', 'Mental Health', 'Health', 'Outreach'],
+                datasets: [{
+                    data: [217, 812, 1732, 3282],
+                    backgroundColor: ['#E07A5F', '#8B7EC7', '#3D8B85', '#D4A574'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'right', labels: { boxWidth: 12, padding: 15 } }
+                }
+            }
+        });
+
+        // Sessions Chart
+        const sessionsCtx = document.getElementById('sessionsChart').getContext('2d');
+        new Chart(sessionsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['CM Sessions', 'Therapy Sessions', 'Psychiatric Sessions'],
+                datasets: [{
+                    label: 'Sessions',
+                    data: [539, 1390, 364],
+                    backgroundColor: ['#E07A5F', '#8B7EC7', '#3D8B85'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Team Chart
+        const teamCtx = document.getElementById('teamChart').getContext('2d');
+        new Chart(teamCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Therapists', 'Peer Educators', 'Psychiatrists', 'Social Workers', 'VCT Officers', 'Medical Staff', 'Support'],
+                datasets: [{
+                    label: 'Team Members',
+                    data: [18, 4, 3, 2, 2, 2, 1],
+                    backgroundColor: [
+                        '#8B7EC7',
+                        '#3D8B85',
+                        '#E07A5F',
+                        '#D4A574',
+                        '#7EC4A5',
+                        '#5B8FD4',
+                        '#FFD54F'
+                    ],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { stepSize: 5 }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Gender Chart
+        const genderCtx = document.getElementById('genderChart').getContext('2d');
+        new Chart(genderCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Female (2,283)', 'Male (1,192)'],
+                datasets: [{
+                    data: [2283, 1192],
+                    backgroundColor: ['#E07A5F', '#3D8B85'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { boxWidth: 12, padding: 20 } 
+                    }
+                }
+            }
+        });
+
+        // Age Chart
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+        new Chart(ageCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['5-17 (60)', '18-49 (3,285)', '50+ (130)'],
+                datasets: [{
+                    data: [60, 3285, 130],
+                    backgroundColor: ['#7EC4A5', '#E07A5F', '#8B7EC7'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { boxWidth: 12, padding: 20 } 
+                    }
+                }
+            }
+        });
+
+        // Nationality Chart
+        const nationalityCtx = document.getElementById('nationalityChart').getContext('2d');
+        new Chart(nationalityCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Lebanese (1,990)', 'Other (992)', 'Syrian (475)', 'PRL (18)'],
+                datasets: [{
+                    data: [1990, 992, 475, 18],
+                    backgroundColor: ['#E07A5F', '#3D8B85', '#8B7EC7', '#D4A574'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { boxWidth: 12, padding: 15 } 
+                    }
+                }
+            }
+        });
+
+        // Status Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Exceeded (3)', 'On Track (7)', 'Needs Attention (1)', 'At Risk (1)'],
+                datasets: [{
+                    data: [3, 7, 1, 1],
+                    backgroundColor: ['#4CAF50', '#3D8B85', '#FFD54F', '#E57373'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 } }
+                }
+            }
+        });
+
+        // PDF Report Generation Function
+        function generatePDFReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Colors
+            const primaryColor = [10, 22, 40];
+            const accentColor = [224, 122, 95];
+            const tealColor = [61, 139, 133];
+            const greenColor = [76, 175, 80];
+            const yellowColor = [255, 193, 7];
+            const redColor = [229, 115, 115];
+            
+            // Header
+            doc.setFillColor(...primaryColor);
+            doc.rect(0, 0, 210, 45, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(24);
+            doc.setFont('helvetica', 'bold');
+            doc.text('SIDC', 20, 20);
+            
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...accentColor);
+            doc.text('ECHO 2025 Project with CARE International', 20, 28);
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(9);
+            doc.text('Services Progress Report | Data as of December 31, 2025', 20, 38);
+            
+            doc.setFontSize(9);
+            doc.text('Generated: ' + new Date().toLocaleDateString(), 150, 38);
+            
+            // Summary Stats
+            let yPos = 55;
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Executive Summary', 20, yPos);
+            
+            yPos += 10;
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            
+            // Summary boxes
+            const summaryData = [
+                { label: 'Total Beneficiaries', value: '3,475', color: accentColor },
+                { label: 'Team Members', value: '32', color: tealColor },
+                { label: 'Targets Exceeded', value: '3', color: greenColor },
+                { label: 'On Track', value: '6', color: tealColor }
+            ];
+            
+            let xPos = 20;
+            summaryData.forEach((item, i) => {
+                doc.setFillColor(245, 245, 245);
+                doc.roundedRect(xPos, yPos, 40, 20, 2, 2, 'F');
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...item.color);
+                doc.text(item.value, xPos + 20, yPos + 10, { align: 'center' });
+                doc.setFontSize(7);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(100, 100, 100);
+                doc.text(item.label, xPos + 20, yPos + 16, { align: 'center' });
+                xPos += 45;
+            });
+            
+            // Services Table
+            yPos += 35;
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Services Progress - Target vs. Reach', 20, yPos);
+            
+            yPos += 5;
+            
+            const servicesData = [
+                ['Individual Therapy', '300', '406', '+106', '135%', 'Exceeded'],
+                ['Psychiatric Individuals', '100', '218', '+118', '218%', 'Exceeded'],
+                ['ECA Violations', '36', '37', '+1', '103%', 'Exceeded'],
+                ['MH Open Cases', '200', '188', '12', '94%', 'On Track'],
+                ['GYNO Services', '400', '346', '54', '87%', 'On Track'],
+                ['ECA Case Management', '54', '43', '11', '80%', 'On Track'],
+                ['GBV/Protection Awareness', '2,135', '1,679', '456', '79%', 'On Track'],
+                ['Mobile Outreach SRH', '2,035', '1,603', '432', '79%', 'On Track'],
+                ['Case Management (Open)', '100', '76', '24', '76%', 'On Track'],
+                ['CM Sessions', '800', '539', '261', '67%', 'On Track'],
+                ['VCT Services', '2,800', '1,386', '1,414', '49%', 'Needs Attention'],
+                ['Documentation Violations', '80', '48', '32', '60%', 'On Track'],
+                ['Dignity Kits & PSEA', '100', '13', '87', '13%', 'At Risk']
+            ];
+            
+            doc.autoTable({
+                startY: yPos,
+                head: [['Service', 'Target', 'Reached', 'Gap', '%', 'Status']],
+                body: servicesData,
+                theme: 'striped',
+                headStyles: { 
+                    fillColor: primaryColor,
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                bodyStyles: {
+                    fontSize: 8
+                },
+                columnStyles: {
+                    0: { cellWidth: 55 },
+                    1: { cellWidth: 20, halign: 'center' },
+                    2: { cellWidth: 20, halign: 'center' },
+                    3: { cellWidth: 20, halign: 'center' },
+                    4: { cellWidth: 15, halign: 'center' },
+                    5: { cellWidth: 30, halign: 'center' }
+                },
+                didParseCell: function(data) {
+                    if (data.column.index === 5 && data.section === 'body') {
+                        const status = data.cell.raw;
+                        if (status === 'Exceeded') {
+                            data.cell.styles.textColor = greenColor;
+                            data.cell.styles.fontStyle = 'bold';
+                        } else if (status === 'On Track') {
+                            data.cell.styles.textColor = tealColor;
+                        } else if (status === 'Needs Attention') {
+                            data.cell.styles.textColor = yellowColor;
+                            data.cell.styles.fontStyle = 'bold';
+                        } else if (status === 'At Risk') {
+                            data.cell.styles.textColor = redColor;
+                            data.cell.styles.fontStyle = 'bold';
+                        }
+                    }
+                },
+                margin: { left: 20, right: 20 }
+            });
+            
+            // Sessions Summary
+            yPos = doc.lastAutoTable.finalY + 15;
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Sessions Delivered', 20, yPos);
+            
+            yPos += 5;
+            
+            const sessionsData = [
+                ['CM Sessions', '800', '539', '261', '67%'],
+                ['Therapy Sessions', '-', '1,390', '-', '-'],
+                ['Psychiatric Sessions', '-', '364', '-', '-'],
+                ['GYN Follow-ups (3+ visits)', '-', '8', '-', '-']
+            ];
+            
+            doc.autoTable({
+                startY: yPos,
+                head: [['Session Type', 'Target', 'Delivered', 'Remaining', '%']],
+                body: sessionsData,
+                theme: 'striped',
+                headStyles: { 
+                    fillColor: tealColor,
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                bodyStyles: {
+                    fontSize: 8
+                },
+                margin: { left: 20, right: 20 }
+            });
+            
+            // Beneficiary Demographics
+            yPos = doc.lastAutoTable.finalY + 15;
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Beneficiary Demographics (Total: 3,475)', 20, yPos);
+            
+            yPos += 5;
+            
+            const demographicsData = [
+                ['Gender', 'Female: 2,283 (66%)', 'Male: 1,192 (34%)', '', ''],
+                ['Age', '5-17: 60 (1.7%)', '18-49: 3,285 (94.5%)', '50+: 130 (3.7%)', ''],
+                ['Nationality', 'Lebanese: 1,990 (57%)', 'Other: 992 (29%)', 'Syrian: 475 (14%)', 'PRL: 18 (0.5%)']
+            ];
+            
+            doc.autoTable({
+                startY: yPos,
+                head: [['Category', 'Group 1', 'Group 2', 'Group 3', 'Group 4']],
+                body: demographicsData,
+                theme: 'striped',
+                headStyles: { 
+                    fillColor: accentColor,
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                bodyStyles: {
+                    fontSize: 8
+                },
+                margin: { left: 20, right: 20 }
+            });
+            
+            // Add new page for Way Forward
+            doc.addPage();
+            
+            // Header for page 2
+            doc.setFillColor(...primaryColor);
+            doc.rect(0, 0, 210, 25, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Way Forward: January - April 2026', 20, 16);
+            
+            yPos = 35;
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Priority Indicators - Monthly Targets Required', 20, yPos);
+            
+            yPos += 5;
+            
+            const priorityData = [
+                ['VCT Services', '1,414', '354', '354', '354', '352', 'Critical'],
+                ['Dignity Kits & PSEA', '87', '22', '22', '22', '21', 'Critical'],
+                ['Documentation Violations', '32', '8', '8', '8', '8', 'On Track'],
+                ['GBV/Protection Awareness', '456', '114', '114', '114', '114', 'High'],
+                ['Mobile Outreach SRH', '432', '108', '108', '108', '108', 'High'],
+                ['CM Sessions', '261', '65', '65', '65', '66', 'Moderate'],
+                ['Case Management (Open)', '24', '6', '6', '6', '6', 'On Track'],
+                ['GYNO Services', '54', '14', '14', '14', '12', 'On Track'],
+                ['MH Open Cases', '12', '3', '3', '3', '3', 'On Track'],
+                ['ECA Case Management', '11', '3', '3', '3', '2', 'On Track']
+            ];
+            
+            doc.autoTable({
+                startY: yPos,
+                head: [['Indicator', 'Gap', 'Jan', 'Feb', 'Mar', 'Apr', 'Priority']],
+                body: priorityData,
+                theme: 'striped',
+                headStyles: { 
+                    fillColor: primaryColor,
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                bodyStyles: {
+                    fontSize: 8
+                },
+                columnStyles: {
+                    0: { cellWidth: 50 },
+                    1: { cellWidth: 20, halign: 'center' },
+                    2: { cellWidth: 18, halign: 'center' },
+                    3: { cellWidth: 18, halign: 'center' },
+                    4: { cellWidth: 18, halign: 'center' },
+                    5: { cellWidth: 18, halign: 'center' },
+                    6: { cellWidth: 25, halign: 'center' }
+                },
+                didParseCell: function(data) {
+                    if (data.column.index === 6 && data.section === 'body') {
+                        const priority = data.cell.raw;
+                        if (priority === 'Critical') {
+                            data.cell.styles.textColor = redColor;
+                            data.cell.styles.fontStyle = 'bold';
+                        } else if (priority === 'High') {
+                            data.cell.styles.textColor = yellowColor;
+                            data.cell.styles.fontStyle = 'bold';
+                        } else if (priority === 'Moderate' || priority === 'On Track') {
+                            data.cell.styles.textColor = tealColor;
+                        }
+                    }
+                },
+                margin: { left: 20, right: 20 }
+            });
+            
+            // Team Composition
+            yPos = doc.lastAutoTable.finalY + 15;
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Team Composition (32 Members)', 20, yPos);
+            
+            yPos += 5;
+            
+            const teamData = [
+                ['Therapists', '18'],
+                ['Peer Educators', '4'],
+                ['Psychiatrists', '3'],
+                ['Social Workers', '2'],
+                ['VCT Officer (Clinic)', '1'],
+                ['VCT Officer (Outreach)', '1'],
+                ['Gynecologist', '1'],
+                ['Midwife', '1'],
+                ['Mobile Unit Driver', '1']
+            ];
+            
+            doc.autoTable({
+                startY: yPos,
+                head: [['Role', 'Count']],
+                body: teamData,
+                theme: 'striped',
+                headStyles: { 
+                    fillColor: tealColor,
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                bodyStyles: {
+                    fontSize: 8
+                },
+                columnStyles: {
+                    0: { cellWidth: 80 },
+                    1: { cellWidth: 30, halign: 'center' }
+                },
+                margin: { left: 20, right: 20 }
+            });
+            
+            // Footer on both pages
+            const pageCount = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text('SIDC ECHO 2025 Project | In partnership with CARE International', 105, 285, { align: 'center' });
+                doc.text('Page ' + i + ' of ' + pageCount, 190, 285, { align: 'right' });
+            }
+            
+            // Save the PDF
+            doc.save('SIDC_ECHO_2025_Services_Report.pdf');
+        }
+    </script>
+</body>
+</html>
